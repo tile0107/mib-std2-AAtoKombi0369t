@@ -278,17 +278,6 @@ Deeper build notes: [`docs/`](docs/) and [`shim/README.md`](shim/README.md).
 
 ---
 
-## Credits
-Kombibridge is a port of **[adi961/mib2-android-auto-vc](https://github.com/adi961/mib2-android-auto-vc)**
-(Android Auto navigation on the cluster for MIB2 **High** / MHI2) to MIB2 **STD2** / MST2. The HMI
-side — the AA target handling, the navigation handler, and the `de.adi961.miblogger` logger — comes
-from that project. adi961's mod in turn builds on the LSD/bootclasspath work of
-[grajen3](https://github.com/grajen3/mib2-lsd-patching) and
-[andrewleech](https://github.com/andrewleech). The STD2 shim and the media-widget approach are new
-here.
-
----
-
 ## Fork Notice: `03xx` Firmware Support (`MST2_EU_SK_ZR_P0369T`)
 
 This fork adapts `AAtoKombi` (originally developed on `MST2_EU_SK_ZR_P0480T`) to build cleanly against older `03xx` firmware train files—specifically tested for compilation on **Škoda Amundsen MIB2 (`5Q0035864B`, HW H30, `MST2_EU_SK_ZR_P0369T`)**.
@@ -313,6 +302,15 @@ This fork adapts `AAtoKombi` (originally developed on `MST2_EU_SK_ZR_P0480T`) to
 - **Compilation:** Verified clean (`AAtoKombi.jar` + patched `libext.google.gal.receiver.so`).
 - **Live Unit Testing:** Experimental / in progress. Always create a full **Dump** in MIB STD2 Toolbox (and ensure you have a recovery method such as a USB-Ethernet adapter or stock `0369T` SWDL SD card) before flashing modified HMI/GAL files.
 - **Credits:** Based on the original `mib-std2-AAtoKombi` project. The `0369T` Java API adaptations, ARM disassembly analysis, and `inject.py` patch were reverse-engineered and debugged in collaboration with **Gemini AI**.
+
+## Credits
+Kombibridge is a port of **[adi961/mib2-android-auto-vc](https://github.com/adi961/mib2-android-auto-vc)**
+(Android Auto navigation on the cluster for MIB2 **High** / MHI2) to MIB2 **STD2** / MST2. The HMI
+side — the AA target handling, the navigation handler, and the `de.adi961.miblogger` logger — comes
+from that project. adi961's mod in turn builds on the LSD/bootclasspath work of
+[grajen3](https://github.com/grajen3/mib2-lsd-patching) and
+[andrewleech](https://github.com/andrewleech). The STD2 shim and the media-widget approach are new
+here.
 
 ## License
 
