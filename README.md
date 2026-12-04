@@ -298,12 +298,31 @@ This fork adapts `AAtoKombi` (originally developed on `MST2_EU_SK_ZR_P0480T`) to
    - Instead of `strb rX, [r0, #5]`, `0369T` computes `r1 = r0 + 4` (`0xE2801004` at `+0x2c`) and writes `0` (`r3`) to `[r1, #1]` (`0xE5C13001` at `+0x48`), advertising AA protocol `1.0`.
    - The patch replaces these instructions with `mov r1, #minor` (`0xE3A01000 | minor`) and `strb r1, [r0, #5]` (`0xE5C01005`) to advertise protocol `1.7` (enabling turn-by-turn navigation manoeuvres and lane guidance).
 
+## Fork Notice: `03xx` Firmware Support (`MST2_EU_SK_ZR_P0369T`)
+
+This fork adapts `AAtoKombi` (originally developed on `MST2_EU_SK_ZR_P0480T`, and forked from **[MrGame11MrGame](https://github.com/MrGame11MrGame)**'s `test-mfa-up-down-forced-media` branch) to build cleanly against older `03xx` firmware train files—specifically tested for compilation on **Škoda Amundsen MIB2 (`5Q0035864B`, HW H30, `MST2_EU_SK_ZR_P0369T`)**.
+
+### Summary of Changes
+
+1. **HMI Java API Compatibility (`jar/src/de/aatokombi/`)**
+   Older `MIBHMI.jxe` builds on the `03xx` train lack several symbols and methods introduced in `04xx`. The following classes were adjusted to compile cleanly against `0369T`:
+   - `AndroidAutoTarget.java` – removed/adapted references to `04xx`-only Android Auto DSI symbols.
+   - `CurrentStationInfo.java` – adjusted media/station metadata calls to match `0369T` HMI classes.
+   - `MfaViewKeys.java` – stubbed instance lookup (`return 0;`) for steering wheel / MFW key handling.
+
+2. **Build Configuration (`jar/src/de/aatokombi/Config.java`)**
+   - Set `MFA_UP_DOWN_SWITCH = false` by default to disable experimental MFW up/down key interception and prevent any potential conflicts with stock steering wheel controls on `03xx`.
+
+3. **ARM Protocol Version Patch (`shim/inject.py`)**
+   - Updated `patch_protocol_version()` to support the older ARM compiler output found in `0369T`'s `libext.google.gal.receiver.so`.
+   - Instead of `strb rX, [r0, #5]`, `0369T` computes `r1 = r0 + 4` (`0xE2801004` at `+0x2c`) and writes `0` (`r3`) to `[r1, #1]` (`0xE5C13001` at `+0x48`), advertising AA protocol `1.0`.
+   - The patch replaces these instructions with `mov r1, #minor` (`0xE3A01000 | minor`) and `strb r1, [r0, #5]` (`0xE5C01005`) to advertise protocol `1.7` (enabling turn-by-turn navigation manoeuvres and lane guidance).
+
 ### Status, Credits & Disclaimer
 - **Compilation:** Verified clean (`AAtoKombi.jar` + patched `libext.google.gal.receiver.so`).
 - **Live Unit Testing:** Experimental / in progress. Always create a full **Dump** in MIB STD2 Toolbox (and ensure you have a recovery method such as a USB-Ethernet adapter or stock `0369T` SWDL SD card) before flashing modified HMI/GAL files.
-- **Credits:** Based on the original `mib-std2-AAtoKombi` project. The `0369T` Java API adaptations, ARM disassembly analysis, and `inject.py` patch were reverse-engineered and debugged in collaboration with **Gemini AI**.
-
-## Credits
+- **Credits:** Based on the original `mib-std2-AAtoKombi` project and forked directly from **[MrGame11MrGame](https://github.com/MrGame11MrGame)**'s repository (which provided the interactive build script and `test-mfa-up-down-forced-media` branch base). The `0369T` Java API adaptations, ARM disassembly analysis, and `inject.py` patch were reverse-engineered and debugged in collaboration with **Gemini AI**.
+- ---------------------------------
 Kombibridge is a port of **[adi961/mib2-android-auto-vc](https://github.com/adi961/mib2-android-auto-vc)**
 (Android Auto navigation on the cluster for MIB2 **High** / MHI2) to MIB2 **STD2** / MST2. The HMI
 side — the AA target handling, the navigation handler, and the `de.adi961.miblogger` logger — comes
