@@ -1,13 +1,26 @@
 # AAtoKombi — Android Auto navigation on the MIB2 STD2 instrument cluster
 
-Original project by: [**kkrvch**](https://github.com/kkrvch/mib-std2-kombibridge)
-
----
+**Second test branch: `test/mfa-up-down-forced-media`, now with experimental AA route cancellation.**
+Confirming the MQB navigation menu's stop command requests native navigation focus from Android Auto.
+Completion requires fresh AA status feedback; actual Maps/Waze behaviour needs a vehicle test.
+`TEST_FORCE_MEDIA_NAVIGATION=false` is now the default so navigation-equipped units can reach that menu.
+See [`docs/TEST_NAV_CANCEL.md`](docs/TEST_NAV_CANCEL.md) for the test and exact changes.
+The earlier direct wheel UP/DOWN media-view test remains available by enabling the media override;
+see [`docs/TEST_MFA_UP_DOWN.md`](docs/TEST_MFA_UP_DOWN.md).
 
 Show Android Auto turn-by-turn navigation (and player info) on the
 instrument cluster of a **VW MIB2 STD2 / MST2** unit (TechniSat / Preh).
 
 > [!IMPORTANT]
+> **Project takeover & maintenance notice**
+>
+> The original project creator has deleted their project (Kombibridge) and has explicitly requested
+> not to be named or credited in this continuation. That request is respected here.
+>
+> I am taking over the project and making it available **as-is**, without any guarantee
+> of continued development, functionality, or support. I only plan **occasional minor
+> updates** and can offer **limited assistance**.
+>
 > Most programming and potential future changes are carried out with **AI assistance**.
 > As a result, updates may be limited and should not be assumed to be thoroughly tested.
 > **Use this project entirely at your own risk.**
@@ -36,7 +49,7 @@ Kombibridge is a free hobby project, maintained in my spare time.
 
 ⭐ Starring this repository is already a great way to show your support and is more than enough!
 
-❤️ If you'd still like to support the project financially (Keep in mind, I didn’t write much), feel free to reach out to me directly, and I'll share the available options.
+❤️ If you'd still like to support the project financially, feel free to reach out to me directly, and I'll gladly share the available options.
 
 ## Demo
 
@@ -50,7 +63,7 @@ Kombibridge is a free hobby project, maintained in my spare time.
   <img src="docs/img/cluster-media.jpg" alt="Android Auto now-playing track with an ASCII progress bar (media mode) on a MIB2 STD2 instrument cluster" width="640">
   <br>
   <em><strong>Media mode:</strong> the real now-playing track (artist / album / title) with an ASCII progress
-  bar (<code>SHOW_MEDIA_PROGRESS</code>, off by default), shown when no route guidance is active.</em>
+  bar (<code>SHOW_MEDIA_PROGRESS</code>, on by default in this test branch), shown when no route guidance is active.</em>
 </p>
 
 ### SEAT Virtual Cluster (Digital Cockpit)
@@ -69,29 +82,16 @@ Kombibridge is a free hobby project, maintained in my spare time.
   <br>
   <em><strong>Cover art</strong> (<code>SHOW_COVER_ART</code>, AID / colour Virtual Cockpit only): the Android Auto
   album cover pushed to the cluster alongside the now-playing track and the
-  <code>SHOW_MEDIA_PROGRESS</code> bar. Both switches are off by default.</em>
+  <code>SHOW_MEDIA_PROGRESS</code> bar. Cover art is off by default; progress is on in this test branch.</em>
 </p>
 
-### VW MQB analogue cluster (mono centre display)
-BETTER PICTURES SOON
+### Older PQ cluster (mono centre display)
 
 <p align="center">
-  <img src="docs/img/cluster-nav-vw-mono.jpg" alt="Android Auto turn-by-turn maneuver arrow (arrow + street) in the small monochrome centre display" width="410">
-  <img src="docs/img/cluster-media-vw-mono.jpg" alt="Kombibridge now-playing track (artist / album / title / progress bar) in the small monochrome centre display" width="410">
+  <img src="docs/img/cluster-nav-pq.jpg" alt="Android Auto turn-by-turn maneuver arrow in the small monochrome centre display of an older PQ MIB2 STD2 cluster" width="410">
+  <img src="docs/img/cluster-media-pq.jpg" alt="Kombibridge now-playing track (artist / album / title) in the small monochrome centre display of an older PQ MIB2 STD2 cluster" width="410">
   <br>
-  <em>The cluster (small monochrome centre display between analogue gauges (MFD/MFA)),
-  with both output paths working independently.
-  <strong>Left:</strong> Android Auto turn-by-turn maneuver via the navigation path.
-  <strong>Right:</strong> the real now-playing track (artist / album / title progress bar) via the media path.</em>
-</p>
-
-### Older PQ cluster (color centre display)
-
-<p align="center">
-  <img src="docs/img/cluster-nav-pq.jpg" alt="Android Auto turn-by-turn maneuver arrow in the small color centre display of an older PQ MIB2 STD2 cluster" width="410">
-  <img src="docs/img/cluster-media-pq.jpg" alt="Kombibridge now-playing track (artist / album / title) in the small color centre display of an older PQ MIB2 STD2 cluster" width="410">
-  <br>
-  <em>The older <strong>PQ</strong> cluster (small color centre display between analogue gauges (MFD/MFA)),
+  <em>The older <strong>PQ</strong> cluster (small monochrome centre display between analogue gauges),
   with both output paths working independently.
   <strong>Left:</strong> Android Auto turn-by-turn maneuver via the navigation path.
   <strong>Right:</strong> the real now-playing track (artist / album / title) via the media path.</em>
@@ -150,13 +150,14 @@ docs/     ARCHITECTURE.md          — the design + notes
           NAVIGATION_VIA_NAVSD.md  — the nav-capable (navsd Navigation-menu) output path
 
 build.sh          one-button build of BOTH artifacts from the toolbox dumps (all in Docker)
+build.bat / .ps1   Windows launcher with file selection (Docker Desktop, Linux containers)
 docker/           the build toolchain image (JDK 8 + clang + lld + pyelftools)
 tools/            optional firmware-extraction / shadow-verification helpers
 ```
 
 The on-device **deployment** (SD card, Green Engineering Menu, activate/deactivate scripts)
 lives in a separate toolbox repository —
-https://github.com/MrGame11/mib-std2-pq-zr-toolbox_AAtoKombi — this repo
+https://github.com/MrGame1111/mib-std2-pq-zr-toolbox_AAtokombi_-_BACKUP — this repo
 only builds the two artifacts.
 
 ---
@@ -171,8 +172,8 @@ firmware builds. (Development was done on **`MST2_EU_SK_ZR_P0480T`**.)
 > [`docs/INSTALL_FTP_TELNET.md`](docs/INSTALL_FTP_TELNET.md) instead (Still requires toolbox to enable FTP/Telnet).
 
 ### 0. Prerequisites (once)
-- **The deployment toolbox** — Install the [**Modified Toolbox**](https://github.com/MrGame11/mib-std2-pq-zr-toolbox_AAtoKombi) and make sure it is properly configured for your unit.
-  **Already have the [MIB STD2 Toolbox](https://github.com/olli991/mib-std2-pq-zr-toolbox) installed?** No need to fully wipe and reinstall! Simply use the built-in **Update** function to upload and install the [**modified Toolbox version**](https://github.com/MrGame11/mib-std2-pq-zr-toolbox_AAtoKombi).
+- **The deployment toolbox** — Install the [**Modified Toolbox**](https://github.com/MrGame1111/mib-std2-pq-zr-toolbox_AAtoKombi) and make sure it is properly configured for your unit.
+  **Already have the [MIB STD2 Toolbox](https://github.com/olli991/mib-std2-pq-zr-toolbox) installed?** No need to fully wipe and reinstall! Simply use the built-in **Update** function to upload and install the [**modified Toolbox version**](https://github.com/MrGame1111/mib-std2-pq-zr-toolbox_AAtoKombi).
 - **Docker** — the whole build runs in containers (jxe2jar + the JDK 8 / clang / lld / pyelftools
   toolchain), so nothing else needs installing.
 
@@ -195,7 +196,22 @@ Use the toolbox's **"Dump files"** menu item to copy these from the unit to your
 ```
 Everything runs in Docker: it converts the `.jxe` to a jar, builds the toolchain image (cached
 after the first run), compiles both artifacts inside the container with the repo bind-mounted, and
-drops the two deployables in `dist/`. It adapts to your firmware automatically (the libgal patch
+drops the two deployables in `dist/`.
+
+On Windows, start Docker Desktop with **Linux containers** and double-click `build.bat`.
+Select `MIBHMI.jxe` and the stock `libext.google.gal.receiver.so` in the two file dialogs.
+The launcher builds both artifacts and opens `dist` when finished. You can also drop both
+input files onto `build.bat` (in either order), or pass paths from PowerShell:
+```powershell
+.\build.bat "C:\MIB dump\MIBHMI.jxe" "C:\MIB dump\libext.google.gal.receiver.so"
+```
+An optional third argument selects the output folder. No Git Bash, host Python or host JDK
+is needed; Docker Desktop may itself use its WSL 2 backend. The console stays open so errors
+remain visible. All options, including scrolling and `LIVE`, still come from
+`jar/src/de/aatokombi/Config.java`. Details and import notes:
+[`docs/WINDOWS_BUILD.md`](docs/WINDOWS_BUILD.md).
+
+The build adapts to your firmware automatically (the libgal patch
 resolves its per-build addresses from the file you pass, and the jar is rebuilt against your unit's
 `MIBHMI.jar`).
 
@@ -214,6 +230,11 @@ goes through `/dev/shmem`, a RAM filesystem).
 ### 4. Verify on the unit
 - Connect your phone over Android Auto and start navigation → the cluster's media tab shows the
   maneuver + street; play music with no active route → it shows the real Title/Artist/Album.
+- In this second test branch, direct DSI `KEY_MFW_UP` selects navigation and `KEY_MFW_DOWN`
+  selects music while AA audio and guidance are active. A new route starts with navigation.
+  The first test branch's BAP NEXT/PREVIOUS interception has been removed. This requires the
+  cluster to forward the UP/DOWN events to the head unit; see the vehicle test and logging steps
+  in [`docs/TEST_MFA_UP_DOWN.md`](docs/TEST_MFA_UP_DOWN.md).
 - If something's off, check that `/dev/shmem/aa_nav` and `/dev/shmem/aa_media` exist and advance
   while the phone is connected (the patched libgal writes them) and the `MIBLogger` output for
   `AANavReader` / `ShmemMediaReader` lines.
@@ -223,14 +244,36 @@ The defaults just work. All build-time switches live in one file —
 `jar/src/de/aatokombi/Config.java`; flip a constant and rebuild the jar:
 - `SHOW_NAV` — draw AA turn-by-turn on the cluster (the navsd **Navigation** menu on a nav-capable
   cluster, the media widget on a non-nav one). Default on.
-- `SHOW_MEDIA` — show the real now-playing track in the media widget when not navigating. Default on.
-- `SHOW_MEDIA_PROGRESS` — add an ASCII playback progress bar to the now-playing track. Default off.
+- `SHOW_MEDIA` — show the real now-playing track when not navigating or when selected with the
+  wheel on the media output path. Default on.
+- `MFA_UP_DOWN_SWITCH` — observe direct wheel UP/DOWN for view selection. Default on here.
+- `TEST_FORCE_MEDIA_NAVIGATION` — force AA navigation onto the media page on MQB/PQ, including
+  navigation-equipped units. Default on **only in this second test branch**. Set false and rebuild
+  to restore automatic output routing; no vehicle coding is changed.
+- `TEST_LOG_MFA_KEYS` — bounded numeric wheel-event log in `/dev/shmem/aatokombi_keys.log`.
+  Default on here; useful for confirming which physical keys reach the head unit.
+- `SHOW_MEDIA_PROGRESS` — add an ASCII playback progress bar to the now-playing track. Default on in
+  the test branch.
+  Streams without a finite duration show `LIVE`; long playback times use `h:mm:ss` and a
+  dynamically shortened bar so the complete line stays within 24 characters.
 - `SHOW_COVER_ART` — push the AA album cover to the cluster (AID / colour Virtual Cockpit only; inert
   on a monochrome cluster). Requires `SHOW_MEDIA`. Default off.
+- `SCROLL_MEDIA_TITLE` — software-scroll an over-long track title in the media view. Default on in
+  the test branch; AID uses the MQB width.
+- `SCROLL_NAV_STREET` — software-scroll an over-long next-road name both in the native BAP
+  Navigation page and in the text navigation fallback on the media page. Default on in the test
+  branch.
+- `SCROLL_STEP_MS` / `SCROLL_EDGE_PAUSE_MS` — select marquee speed and the pause at both edges.
+  Values below 200 ms are clamped to 200 ms to avoid flooding the HMI/BAP update path.
+  One clipped character stays static; scrolling begins when at least two characters are hidden.
+  After the final window and its pause, the text jumps to the beginning and pauses there again.
+  Advanced per-layout character widths remain internal constants in the media/nav readers because
+  proportional cluster fonts make them hardware tuning rather than a normal build choice.
 - `SUPPRESS_NAV_ACTIVE_PLACEHOLDER` — hide the stock *"Navigation on the mobile device is active"*
   cluster placeholder. Default on.
 - `LOG_LEVEL` — log verbosity (`TRACE` … `SILENT`).
 
+Test-branch behaviour and tuning: [`docs/TEST_SCROLLING.md`](docs/TEST_SCROLLING.md).
 Deeper build notes: [`docs/`](docs/) and [`shim/README.md`](shim/README.md).
 
 ---

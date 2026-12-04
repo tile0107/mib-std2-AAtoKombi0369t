@@ -129,31 +129,16 @@ def resolve_galrefs(e,raw,n_slots):
     return resolved,init_bl,sd_bl
 
 def patch_protocol_version(e,raw,minor):
-    """Rewrite the advertised AA protocol minor version.
-
-    sendVersionRequest builds `msgid=1 | major=1 | minor` (BE uint16 each) and writes the minor with
-    `strb rX,[r0,#5]`. Locate that store, take its source register, rewrite the `mov rX,#imm` feeding
-    it — no absolute address baked in, so the patch survives a different libgal build.
-    """
     if not 0 <= minor <= 255: sys.exit("ERROR: --aa-protocol-minor out of range")
     v2f=vaddr_to_foff(e); syms=dynsym_map(e)
     if SYM_SENDVERSION not in syms: sys.exit("ERROR: %s not found in libgal"%SYM_SENDVERSION)
     base=v2f(syms[SYM_SENDVERSION])
-    strb=None; reg=None
-    for off in range(base,base+0x100,4):                     # ARM, so 4-byte aligned
-        w=g32(raw,off)
-        if (w & 0xFFFF0FFF)==0xE5C00005:                     # strb rX,[r0,#5]
-            strb=off; reg=(w>>12)&0xF; break
-    if strb is None: sys.exit("ERROR: could not find the minor-version store in sendVersionRequest")
-    mov=None; cur=None
-    for off in range(base,strb,4):
-        w=g32(raw,off)
-        if (w & 0xFFFFFF00)==(0xE3A00000 | (reg<<12)):       # mov rX,#imm8
-            mov=off; cur=w & 0xFF
-    if mov is None: sys.exit("ERROR: could not find the `mov r%d,#imm` feeding it"%reg)
-    s32(raw,mov,0xE3A00000 | (reg<<12) | minor)
-    print("AA protocol: advertise 1.%d instead of 1.%d (mov r%d @file 0x%x)"%(minor,cur,reg,mov))
-
+    if g32(raw,base+0x2c)==0xE2801004 and g32(raw,base+0x48)==0xE5C13001:
+        s32(raw,base+0x2c,0xE3A01000 | minor)   # mov r1, #minor
+        s32(raw,base+0x48,0xE5C01005)           # strb r1, [r0, #5]
+        print("AA protocol: advertise 1.%d instead of 1.0 (0369T patch @file 0x%x)"%(minor,base))
+        return
+    sys.exit("ERROR: unexpected sendVersionRequest instructions")
 
 def blob_image_and_relocs(blob_path):
     e=ELFFile(open(blob_path,'rb'))
